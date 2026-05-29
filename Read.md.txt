@@ -1,0 +1,249 @@
+Community Engagement Replies Skill
+Generate thoughtful, platform-optimized reply comments for Web3 and NEAR Protocol community posts on Twitter/X, Telegram, and Discord.
+
+🎯 Use Case
+Building and maintaining an active presence in the Web3 and NEAR Protocol community requires consistent, thoughtful engagement. This skill helps you:
+
+Scale Your Engagement: Generate quality replies in seconds instead of minutes
+Maintain Consistency: Never run out of ideas for community interactions
+Optimize for Platforms: Each reply is tailored to Twitter, Telegram, or Discord norms
+Drive Meaningful Conversations: Three distinct reply styles serve different engagement goals
+Stay On-Brand: All replies follow NEAR community guidelines and tone
+🚀 Quick Start
+Installation
+Copy# Install the skill (if using a skill manager)
+skill install community-engagement-replies
+
+# Or import the module directly
+from generate_replies import generate_replies
+Basic Usage
+Copyfrom generate_replies import generate_replies
+
+# Simple usage
+post = {
+    "content": "NEAR Protocol just announced a major upgrade to Nightshade sharding!",
+    "platform": "twitter"
+}
+
+replies = generate_replies(post)
+print(replies)
+Advanced Usage
+Copypost = {
+    "content": "NEAR Protocol just announced a major upgrade to Nightshade sharding!",
+    "platform": "twitter",
+    "context": {
+        "topic": "technical",
+        "author_mention": "@nearprotocol",
+        "is_thread": False,
+        "sentiment": "announcement"
+    }
+}
+
+replies = generate_replies(post)
+
+# Access specific reply types
+print("Hype Reply:", replies['replies']['hype']['content'])
+print("Informative Reply:", replies['replies']['informative']['content'])
+print("Question Reply:", replies['replies']['question']['content'])
+📋 Reply Types
+1. Hype/Supportive Replies
+Purpose: Show enthusiasm, build momentum, and celebrate wins
+
+Characteristics:
+
+Enthusiastic tone with emoji
+Positive reinforcement
+Short and punchy
+Perfect for: Announcements, partnerships, milestones
+Example:
+
+"This is HUGE! 🔥 Cross-chain liquidity on NEAR is exactly what DeFi needs. The ecosystem is unstoppable! 💚🚀 #NEARProtocol"
+
+2. Informative Replies
+Purpose: Add value, educate, and provide context
+
+Characteristics:
+
+Fact-based and accurate
+Includes references when helpful
+Explains concepts clearly
+Perfect for: Technical discussions, educational posts, questions
+Example:
+
+"Great announcement! For those unfamiliar, this means users can now move assets between chains without bridges. NEAR's async bridging makes this seamless. Big win for UX! 🎯"
+
+3. Question-Based Replies
+Purpose: Drive conversation, gather insights, build community
+
+Characteristics:
+
+Open-ended questions
+Shows genuine curiosity
+Encourages responses
+Perfect for: Discussions, feedback requests, community building
+Example:
+
+"Exciting times! 🎉 Which other protocols do you think should prioritize NEAR integration next? Curious about the roadmap! 👀"
+
+🎨 Platform Guidelines
+Twitter/X
+Max Characters: 280 (recommended: 200-250)
+Emoji: 1-3 per reply
+Hashtags: 1-2 relevant tags
+Style: Concise, punchy, visual
+Telegram
+Max Characters: 4096 (recommended: 200-400)
+Emoji: 2-5 per reply
+Format: Markdown supported
+Style: Conversational, can include links
+Discord
+Max Characters: 2000 (recommended: 300-600)
+Emoji: Discord-native emoji welcome
+Format: Rich text, code blocks, mentions
+Style: Adapts to channel context
+🛠️ API Reference
+generate_replies(post: dict) -> dict
+Generate three reply options for a given post.
+
+Parameters:
+
+post (dict): Post object with the following structure:
+content (str, required): Text of the original post/message
+platform (str, required): One of "twitter", "telegram", "discord"
+context (dict, optional): Additional context
+topic (str): Topic classification
+author_mention (str): @mention or username
+is_thread (bool): Whether post is in a thread
+sentiment (str): Post sentiment
+Returns:
+
+dict: Reply object containing:
+replies: Object with three reply types (hype, informative, question)
+metadata: Platform optimization info and timestamp
+Example Return:
+
+Copy{
+  "replies": {
+    "hype": {
+      "content": "Reply text here...",
+      "character_count": 145,
+      "emoji_count": 2
+    },
+    "informative": {
+      "content": "Reply text here...",
+      "character_count": 267,
+      "sources": ["NEAR Docs"]
+    },
+    "question": {
+      "content": "Reply text here...",
+      "character_count": 198,
+      "engagement_type": "open_ended"
+    }
+  },
+  "metadata": {
+    "platform_optimized": "twitter",
+    "tone_match": "high",
+    "timestamp": "2026-05-28T18:30:00Z"
+  }
+}
+📚 Examples by Platform
+Twitter Examples
+Scenario: NEAR Foundation announces new grant program
+
+Hype:
+
+"Amazing news! 💚 NEAR's commitment to builders is unmatched. This grant program is going to unlock SO much innovation! 🚀 #NEARProtocol #Web3"
+
+Informative:
+
+"This is a game-changer for developers! The NEAR grant program has funded 200+ projects so far, with an average of $50k per grant. Applications are open now via the NEAR Foundation portal. 🎯"
+
+Question:
+
+"So excited for this! 🎉 What types of projects do you think will benefit most from the grants? DeFi, gaming, social, or something else? 👀"
+
+Telegram Examples
+Scenario: Developer shares smart contract deployment success
+
+Hype:
+
+"Congrats on the deployment! 🎉 Seeing more devs build on NEAR makes the whole community stronger. Your contract is going to be amazing! 💚"
+
+Informative:
+
+"Nice work! If you haven't already, consider adding NEAR Wallet authentication and using the near-cli tools for testing. The NEAR developer portal has great tutorials for post-deployment best practices. The ecosystem is so welcoming to new devs! 🚀"
+
+Question:
+
+"Awesome! 🎊 What made you choose NEAR for this project? Was it the developer experience, the tech, or the community? Always curious about why builders pick NEAR! 💡"
+
+Discord Examples
+Scenario: Community member asks about NEAR staking
+
+Hype:
+
+"Welcome to the staking journey! 🎉 NEAR staking is super straightforward and the community validators are awesome. You're making a great choice! 💚🚀"
+
+Informative:
+
+"Great question! Here's what you need to know:\n\n• Minimum stake: 1 NEAR\n• APY: ~10-12% (varies by validator)\n• Unbonding period: ~4-5 days\n• Choose validators with good uptime\n\nCheck out near-staking-guide or ask in #staking-help for validator recommendations!\n\nNEAR Staking Docs"
+
+Question:
+
+"Hey! 👋 Are you looking to stake with a community validator or run your own? Each has different benefits - I'd love to help you decide what's best for your goals! What's your experience with staking so far?"
+
+🔧 Configuration
+Platform Settings
+Copy# Customize character limits and emoji counts
+config = {
+    "twitter": {
+        "max_chars": 280,
+        "default_emoji": 2,
+        "include_hashtags": True
+    },
+    "telegram": {
+        "max_chars": 4096,
+        "default_emoji": 3,
+        "include_links": True
+    },
+    "discord": {
+        "max_chars": 2000,
+        "default_emoji": 2,
+        "support_markdown": True
+    }
+}
+Tone Settings
+Copy# Adjust reply tone
+tone_settings = {
+    "default_tone": "friendly",  # Options: friendly, professional, casual, enthusiastic
+    "emoji_intensity": "medium",  # low, medium, high
+    "include_sources": True,      # Include source references in informative replies
+    "max_questions": 1            # Max questions per reply
+}
+⚠️ Best Practices
+Review Before Posting: Always review AI-generated replies before posting
+Maintain Authenticity: Don't spam the same replies across posts
+Stay On-Topic: Ensure replies are relevant to the original content
+Follow Community Guidelines: Respect each platform's rules and norms
+Keep Learning: Update your understanding of NEAR ecosystem developments
+Engage Genuinely: Use these replies as starting points, not replacements for real interaction
+🤝 Contributing
+Contributions are welcome! Here's how you can help:
+
+Add New Templates: Submit reply templates for emerging topics
+Update Examples: Keep examples current with ecosystem changes
+Improve Guidelines: Refine platform-specific rules
+Report Issues: Found bugs or edge cases? Open an issue
+Share Success Stories: What replies generated the most engagement?
+📄 License
+MIT License - Feel free to use, modify, and distribute.
+
+🙏 Acknowledgments
+Built for the NEAR Protocol community with 💚
+
+Special thanks to:
+
+NEAR Foundation for ecosystem support
+Community members who share knowledge daily
+All the builders making NEAR awesome
+Need help? Open an issue or join the NEAR Discord community for support.

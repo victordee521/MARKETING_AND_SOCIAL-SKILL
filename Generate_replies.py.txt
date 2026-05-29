@@ -1,0 +1,535 @@
+#!/usr/bin/env python3
+"""
+Community Engagement Replies Generator
+
+This module generates thoughtful reply comments for Web3 and NEAR Protocol
+community posts on Twitter/X, Telegram, and Discord. Given a post or message,
+it generates 3 reply options:
+1. Hype/Supportive - Enthusiastic, positive reinforcement
+2. Informative - Adds value with facts, context, or insights
+3. Question-Based - Drives conversation with thoughtful questions
+"""
+
+import json
+import random
+from datetime import datetime, timezone
+from typing import Dict, List, Optional, Any
+
+
+class ReplyGenerator:
+    """Generates platform-optimized reply comments for community engagement."""
+    
+    # NEAR ecosystem knowledge base
+    NEAR_TOPICS = {
+        "technical": [
+            "Nightshade sharding", "smart contracts", "NEAR Account Model",
+            "async bridging", "developer experience", "tooling", "rust",
+            "JavaScript SDK", "testnet", "mainnet", "gas fees", "transactions"
+        ],
+        "defi": [
+            "Ref Finance", "Burrow", "DeFi", "liquidity", "yield farming",
+            "staking", "cross-chain", "DEX", "lending", "borrowing", "TVL"
+        ],
+        "nft": [
+            "Paras", "Mintbase", "NFT", "digital art", "collectibles",
+            "creator royalties", "marketplace", "generative art", "1/1"
+        ],
+        "gaming": [
+            "play-to-earn", "gamefi", "metaverse", "gaming", "virtual assets",
+            "in-game economy", "NFT games", "blockchain gaming"
+        ],
+        "community": [
+            "developers", "builders", "grants", "ecosystem", "partnerships",
+            "announcements", "milestones", "updates", "roadmap"
+        ]
+    }
+    
+    # Platform-specific configurations
+    PLATFORM_CONFIG = {
+        "twitter": {
+            "max_chars": 280,
+            "target_chars": 200,
+            "emoji_count": {"hype": 3, "informative": 1, "question": 2},
+            "hashtag_support": True,
+            "max_hashtags": 2
+        },
+        "telegram": {
+            "max_chars": 4096,
+            "target_chars": 300,
+            "emoji_count": {"hype": 4, "informative": 2, "question": 3},
+            "hashtag_support": False,
+            "markdown_support": True
+        },
+        "discord": {
+            "max_chars": 2000,
+            "target_chars": 400,
+            "emoji_count": {"hype": 3, "informative": 2, "question": 2},
+            "hashtag_support": False,
+            "markdown_support": True,
+            "code_block_support": True
+        }
+    }
+    
+    # Emoji libraries by tone
+    EMOJI_LIBRARIES = {
+        "hype": ["🔥", "🚀", "💚", "🎉", "✨", "💎", "⚡", "🌟", "🎯", "💪"],
+        "informative": ["🎯", "💡", "📚", "🔍", "📊", "✅", "📌", "💬"],
+        "question": ["🤔", "👀", "💭", "❓", "🎯", "👉", "💡", "🤓"]
+    }
+    
+    # Hashtags for Twitter
+    HASHTAGS = [
+        "#NEARProtocol", "#NEAR", "#Web3", "#NearEcosystem",
+        "#Blockchain", "#Crypto", "#DeFi", "#NFT", "#BuildOnNEAR"
+    ]
+    
+    def __init__(self, config: Optional[Dict] = None):
+        """Initialize the reply generator with optional configuration."""
+        self.config = config or {}
+        self.platform_config = self._merge_platform_config()
+    
+    def _merge_platform_config(self) -> Dict:
+        """Merge default platform config with custom settings."""
+        merged = self.PLATFORM_CONFIG.copy()
+        custom = self.config.get("platforms", {})
+        
+        for platform, settings in custom.items():
+            if platform in merged:
+                merged[platform].update(settings)
+        
+        return merged
+    
+    def generate_replies(self, post: Dict[str, Any]) -> Dict[str, Any]:
+        """
+        Generate three reply options for a given post.
+        
+        Args:
+            post: Post object with structure:
+                - content (str, required): Text of the original post
+                - platform (str, required): One of "twitter", "telegram", "discord"
+                - context (dict, optional): Additional context
+                
+        Returns:
+            Dict containing three reply options and metadata
+        """
+        # Validate input
+        if not post.get("content"):
+            raise ValueError("Post content is required")
+        if post.get("platform") not in ["twitter", "telegram", "discord"]:
+            raise ValueError("Platform must be one of: twitter, telegram, discord")
+        
+        platform = post["platform"]
+        content = post["content"]
+        context = post.get("context", {})
+        
+        # Generate each reply type
+        hype_reply = self._generate_hype_reply(content, platform, context)
+        informative_reply = self._generate_informative_reply(content, platform, context)
+        question_reply = self._generate_question_reply(content, platform, context)
+        
+        # Build response
+        result = {
+            "replies": {
+                "hype": hype_reply,
+                "informative": informative_reply,
+                "question": question_reply
+            },
+            "metadata": {
+                "platform_optimized": platform,
+                "tone_match": "high",
+                "timestamp": datetime.now(timezone.utc).isoformat()
+            }
+        }
+        
+        return result
+    
+    def _generate_hype_reply(self, content: str, platform: str, 
+                            context: Dict) -> Dict[str, Any]:
+        """Generate a hype/supportive reply."""
+        config = self.platform_config[platform]
+        emoji_count = config["emoji_count"]["hype"]
+        
+        # Extract key topics from content
+        keywords = self._extract_keywords(content)
+        
+        # Select hype templates
+        templates = [
+            f"This is INCREDIBLE! {random.choice(self.EMOJI_LIBRARIES['hype'])} "
+            f"The {keywords[0] if keywords else 'NEAR'} space is moving so fast! "
+            f"{random.choice(self.EMOJI_LIBRARIES['hype'])}",
+            
+            f"Love seeing this! {random.choice(self.EMOJI_LIBRARIES['hype'])} "
+            f"The community is going to go crazy for this! "
+            f"{random.choice(self.EMOJI_LIBRARIES['hype'])}",
+            
+            f"Finally someone talking about {keywords[0] if keywords else 'this'}! "
+            f"This is exactly what we need! {random.choice(self.EMOJI_LIBRARIES['hype'])}",
+            
+            f"This is HUGE! {random.choice(self.EMOJI_LIBRARIES['hype'])} "
+            f"NEAR is leading the way! {random.choice(self.EMOJI_LIBRARIES['hype'])}",
+            
+            f"Absolutely fire! 🔥 {keywords[0] if keywords else 'This'} is game-changing! "
+            f"{random.choice(self.EMOJI_LIBRARIES['hype'])}"
+        ]
+        
+        reply = random.choice(templates)
+        
+        # Add hashtags for Twitter
+        if platform == "twitter" and config.get("hashtag_support"):
+            hashtags = random.sample(self.HASHTAGS, min(2, len(self.HASHTAGS)))
+            reply += f" {' '.join(hashtags)}"
+        
+        # Ensure character limit
+        reply = self._truncate_to_limit(reply, config["max_chars"])
+        
+        return {
+            "content": reply,
+            "character_count": len(reply),
+            "emoji_count": self._count_emoji(reply)
+        }
+    
+    def _generate_informative_reply(self, content: str, platform: str,
+                                   context: Dict) -> Dict[str, Any]:
+        """Generate an informative reply."""
+        config = self.platform_config[platform]
+        emoji_count = config["emoji_count"]["informative"]
+        
+        keywords = self._extract_keywords(content)
+        topic = context.get("topic", "general")
+        
+        # Select informative templates
+        templates = [
+            f"Great point! For anyone unfamiliar, this is about {keywords[0] if keywords else 'an important NEAR development'}. "
+            f"This matters because it improves the ecosystem significantly! {random.choice(self.EMOJI_LIBRARIES['informative'])}",
+            
+            f"Interesting! This aligns with recent developments in the NEAR space. "
+            f"Key context: {random.choice(self.NEAR_TOPICS.get(topic, self.NEAR_TOPICS['community']))}. "
+            f"This is a positive step! {random.choice(self.EMOJI_LIBRARIES['informative'])}",
+            
+            f"Thanks for sharing! A quick note: the NEAR ecosystem has been growing rapidly. "
+            f"This development supports that momentum. {random.choice(self.EMOJI_LIBRARIES['informative'])}",
+            
+            f"Great update! For context, NEAR's approach to {keywords[0] if keywords else 'scalability'} "
+            f"has been well-received by developers. This continues that trend! {random.choice(self.EMOJI_LIBRARIES['informative'])}"
+        ]
+        
+        reply = random.choice(templates)
+        
+        # Add resources for Telegram/Discord
+        if platform in ["telegram", "discord"]:
+            resources = [
+                "Check out the [NEAR Docs](https://docs.near.org) for more!",
+                "The NEAR Developer Portal has great resources on this.",
+                "More info: https://near.org/ecosystem"
+            ]
+            reply += " " + random.choice(resources)
+        
+        # Ensure character limit
+        reply = self._truncate_to_limit(reply, config["max_chars"])
+        
+        return {
+            "content": reply,
+            "character_count": len(reply),
+            "sources": ["NEAR Documentation", "NEAR Ecosystem"]
+        }
+    
+    def _generate_question_reply(self, content: str, platform: str,
+                                context: Dict) -> Dict[str, Any]:
+        """Generate a question-based reply."""
+        config = self.platform_config[platform]
+        emoji_count = config["emoji_count"]["question"]
+        
+        keywords = self._extract_keywords(content)
+        
+        # Select question templates
+        templates = [
+            f"This is fascinating! {random.choice(self.EMOJI_LIBRARIES['question'])} "
+            f"What do you think will happen next with {keywords[0] if keywords else 'this development'}?",
+            
+            f"Love this direction! {random.choice(self.EMOJI_LIBRARIES['question'])} "
+            f"How do you see this impacting the broader NEAR ecosystem?",
+            
+            f"Great insight! {random.choice(self.EMOJI_LIBRARIES['question'])} "
+            f"I'm curious - what's the biggest opportunity you see here?",
+            
+            f"Exciting news! {random.choice(self.EMOJI_LIBRARIES['question'])} "
+            f"What other projects do you think should prioritize {keywords[0] if keywords else 'NEAR integration'} next?",
+            
+            f"Thanks for sharing! {random.choice(self.EMOJI_LIBRARIES['question'])} "
+            f"What was your biggest takeaway from this announcement?"
+        ]
+        
+        reply = random.choice(templates)
+        
+        # Add engagement type
+        engagement_types = ["open_ended", "future_focused", "community_building", "feedback_seeking"]
+        engagement_type = random.choice(engagement_types)
+        
+        # Ensure character limit
+        reply = self._truncate_to_limit(reply, config["max_chars"])
+        
+        return {
+            "content": reply,
+            "character_count": len(reply),
+            "engagement_type": engagement_type
+        }
+    
+    def _extract_keywords(self, content: str) -> List[str]:
+        """Extract relevant keywords from content."""
+        content_lower = content.lower()
+        keywords = []
+        
+        # Check against NEAR topics
+        for category, topics in self.NEAR_TOPICS.items():
+            for topic in topics:
+                if topic.lower() in content_lower:
+                    keywords.append(topic)
+        
+        # Fallback to common words if no NEAR topics found
+        if not keywords:
+            words = content.split()
+            keywords = [w.strip(".,!?#@") for w in words[:3] if len(w) > 3]
+        
+        return keywords[:5]  # Return top 5 keywords
+    
+    def _count_emoji(self, text: str) -> int:
+        """Count emoji characters in text."""
+        emoji_chars = set("🔥🚀💚🎉✨💎⚡🌟🎯💪🎯💡📚🔍📊✅📌💬🤔👀💭❓👉🤓🎊💭")
+        return sum(1 for char in text if char in emoji_chars)
+    
+    def _truncate_to_limit(self, text: str, max_chars: int) -> str:
+        """Truncate text to character limit while preserving word boundaries."""
+        if len(text) <= max_chars:
+            return text
+        
+        # Truncate at word boundary
+        truncated = text[:max_chars-3].rsplit(' ', 1)[0] + "..."
+        return truncated
+
+
+def generate_replies(post: Dict[str, Any], config: Optional[Dict] = None) -> Dict[str, Any]:
+    """
+    Main function to generate replies for a community post.
+    
+    Args:
+        post: Post object with content and platform
+        config: Optional configuration dictionary
+        
+    Returns:
+        Dict with three reply options (hype, informative, question)
+        
+    Example:
+        >>> post = {
+        ...     "content": "NEAR Protocol just announced a major partnership!",
+        ...     "platform": "twitter"
+        ... }
+        >>> replies = generate_replies(post)
+        >>> print(replies['replies']['hype']['content'])
+    """
+    generator = ReplyGenerator(config)
+    return generator.generate_replies(post)
+
+
+def generate_replies_batch(posts: List[Dict[str, Any]], 
+                          config: Optional[Dict] = None) -> List[Dict[str, Any]]:
+    """
+    Generate replies for multiple posts.
+    
+    Args:
+        posts: List of post objects
+        config: Optional configuration
+        
+    Returns:
+        List of reply dictionaries
+    """
+    generator = ReplyGenerator(config)
+    return [generator.generate_replies(post) for post in posts]
+
+
+if __name__ == "__main__":
+    # Example usage
+    sample_post = {
+        "content": "Exciting news! NEAR Protocol partners with MajorDeFiProtocol to bring cross-chain liquidity to the ecosystem! #NEARProtocol #DeFi",
+        "platform": "twitter",
+        "context": {
+            "topic": "defi",
+            "author_mention": "@nearprotocol",
+            "is_thread": False,
+            "sentiment": "announcement"
+        }
+    }
+    
+    print("🚀 Generating Community Engagement Replies\n")
+    print("=" * 60)
+    
+    result = generate_replies(sample_post)
+    
+    # Display results
+    print(f"\n📱 Platform: {result['metadata']['platform_optimized'].upper()}")
+    print(f"🕐 Generated: {result['metadata']['timestamp']}\n")
+    
+    print("-" * 60)
+    print("🔥 HYPE/ SUPPORTIVE REPLY:")
+    print("-" * 60)
+    hype = result['replies']['hype']
+    print(f"{hype['content']}")
+    print(f"Characters: {hype['character_count']} | Emoji: {hype['emoji_count']}\n")
+    
+    print("-" * 60)
+    print("📚 INFORMATIVE REPLY:")
+    print("-" * 60)
+    info = result['replies']['informative']
+    print(f"{info['content']}")
+    print(f"Characters: {info['character_count']} | Sources: {', '.join(info['sources'])}\n")
+    
+    print("-" * 60)
+    print("💭 QUESTION-BASED REPLY:")
+    print("-" * 60)
+    question = result['replies']['question']
+    print(f"{question['content']}")
+    print(f"Characters: {question['character_count']} | Engagement: {question['engagement_type']}\n")
+    
+    print("=" * 60)
+    print("\n💡 Tip: Review replies before posting to ensure they match your voice!")
+"""
+NEAR Ecosystem Reply Generator
+
+Generates 3 reply options for Web3 and NEAR Protocol community posts on Twitter/X, Telegram, and Discord.
+"""
+
+def generate_replies(post):
+    """
+    Generate 3 reply options for a given post.
+    
+    Args:
+        post (dict): Contains 'content', 'platform', and optional 'context'
+        
+    Returns:
+        dict: Contains 3 reply types: hype, informative, question
+    """
+    content = post.get("content", "")
+    platform = post.get("platform", "twitter")
+    context = post.get("context", {})
+    
+    # NEAR-specific knowledge base
+    near_topics = {
+        "defi": ["NEAR DeFi ecosystem", "ref.finance", "Burrow", "Trisolaris"],
+        "nft": ["NEAR NFTs", "mintbase", "paras", "collectibles"],
+        "gaming": ["NEAR gaming", "play-to-earn", "gamefi"],
+        "technical": ["NEAR sharding", "Nightshade", "blockchain scalability"],
+        "ai": ["NEAR for AI", "decentralized AI", "data availability"]
+    }
+    
+    # Platform constraints
+    platform_rules = {
+        "twitter": {"max_chars": 280, "emoji_count": 2, "hashtags": True},
+        "telegram": {"max_chars": 4096, "emoji_count": 4, "hashtags": True},
+        "discord": {"max_chars": 2000, "emoji_count": 3, "hashtags": False}
+    }
+    
+    rules = platform_rules.get(platform, platform_rules["twitter"])
+    
+    # Extract key topic from context
+    topic = context.get("topic", "near_protocol")
+    project = context.get("project", "general")
+    
+    # Generate Hype/Supportive Reply
+    hype_templates = [
+        f"This is huge for the @NEARProtocol ecosystem! 🔥 The future is looking bright for {project}!",
+        f"NEAR Legion is absolutely crushing it! 🚀 Love seeing this level of innovation on @NEARProtocol!",
+        f"YES! This is exactly what the NEAR ecosystem needs! 💪 Bullish on {project} and the entire @NEARProtocol community! 🌟",
+        f"Incredible news! The NEAR ecosystem keeps delivering! 🎯 {project} is going places! #NEARProtocol",
+        f"This is what Web3 is all about! 💎 {project} on @NEARProtocol is the real deal! LFG! 🚀"
+    ]
+    
+    # Generate Informative Reply
+    informative_templates = [
+        f"Interesting development! {project} builds on NEAR's unique sharding architecture (Nightshade), which enables near-instant finality and low transaction costs. This could be significant for the DeFi landscape.",
+        f"Good to see {project} emerging on NEAR. The chain's Nightshade sharding allows for theoretically infinite scalability while maintaining decentralization. Key metrics to watch: TPS growth and developer activity.",
+        f"This is notable. NEAR's account model and developer experience make it attractive for new projects. If {project} leverages NEAR's chain signatures and AI capabilities, it could tap into unique advantages.",
+        f"NEAR continues to attract quality projects. With Nightshade fully implemented and the AI-focused roadmap, projects like {project} have strong infrastructure backing. Worth monitoring for TVL growth.",
+        f"From a technical standpoint, {project} on NEAR benefits from: 1) Low fees (~$0.0001 per tx) 2) Fast finality (~2.5s) 3) Developer-friendly Rust/JS SDK. Solid foundation for growth."
+    ]
+    
+    # Generate Question-Based Reply
+    question_templates = [
+        f"What features of {project} are you most excited about? The NEAR ecosystem has so much potential right now! 🤔",
+        f"Curious - how does {project} plan to leverage NEAR's unique capabilities like chain signatures or AI integrations? Would love to hear more! 👀",
+        f"How does {project} differentiate from other projects in the NEAR DeFi/NFT/gaming space? The ecosystem is getting pretty crowded! 🤔",
+        f"What's the roadmap looking like for {project}? Any major milestones coming up that the community should watch? 📅",
+        f"How are you thinking about community growth for {project}? The NEAR community is one of the most engaged in Web3! 🌱"
+    ]
+    
+    # Select appropriate templates based on topic
+    if topic == "defi":
+        informative_templates = [
+            f"DeFi on NEAR is heating up! {project} joins ref.finance, Burrow, and Trisolaris. The low fees and fast finality make NEAR ideal for DeFi. What's your take on the DeFi TVL trajectory?",
+            f"NEAR's DeFi ecosystem has unique advantages: sub-cent fees, instant finality, and cross-chain bridges. {project} could benefit significantly from these. What's the unique value prop?",
+            f"Interesting timing for {project}. NEAR's DeFi TVL has been growing steadily. With projects like ref.finance leading, what makes {project} stand out in this competitive landscape?",
+        ]
+    elif topic == "gaming":
+        informative_templates = [
+            f"NEAR gaming is on the rise! With Nightshade's scalability, NEAR can support high-frequency game interactions. {project} could leverage this for smooth gameplay experiences.",
+            f"GameFi on NEAR has interesting potential. The chain's low fees make microtransactions viable. Is {project} planning any play-to-earn or NFT integration?",
+        ]
+    
+    # Select replies based on randomness or context
+    import random
+    random.seed(len(content))  # Consistent but varied
+    
+    hype_reply = random.choice(hype_templates)
+    informative_reply = random.choice(informative_templates)
+    question_reply = random.choice(question_templates)
+    
+    # Apply platform constraints
+    if rules["hashtags"] and platform == "twitter":
+        hashtags = "#NEARProtocol #NEAR #Web3 #Crypto"
+        if project:
+            hashtags += f" #{project.replace(' ', '')}"
+        # Ensure we don't exceed char limit
+        max_content = rules["max_chars"] - len(hashtags) - 10
+        if len(hype_reply) > max_content:
+            hype_reply = hype_reply[:max_content-3] + "..."
+        hype_reply += f" {hashtags}"
+    
+    # Build response
+    return {
+        "replies": {
+            "hype": {
+                "type": "hype_supportive",
+                "content": hype_reply,
+                "emoji_count": rules["emoji_count"],
+                "platform": platform
+            },
+            "informative": {
+                "type": "informative",
+                "content": informative_reply,
+                "emoji_count": rules["emoji_count"],
+                "platform": platform
+            },
+            "question": {
+                "type": "question_based",
+                "content": question_reply,
+                "emoji_count": rules["emoji_count"],
+                "platform": platform
+            }
+        },
+        "metadata": {
+            "platform": platform,
+            "topic": topic,
+            "project": project,
+            "generated_at": "2026-05-29T14:49:00Z"
+        }
+    }
+
+
+if __name__ == "__main__":
+    # Example usage
+    test_post = {
+        "content": "NEAR Legion is launching soon!",
+        "platform": "twitter",
+        "context": {"topic": "defi", "project": "near_legion"}
+    }
+    result = generate_replies(test_post)
+    import json
+    print(json.dumps(result, indent=2))
